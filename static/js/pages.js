@@ -449,13 +449,12 @@ async function initDestinationDetailsPage() {
     });
 
     // Load reviews
-    const revData = await STP.request(`/api/destinations/${id}/reviews`);
-    const reviews = STP.extractArray(revData, ["reviews", "items"]);
+    const reviews = STP.extractArray(data, ["reviews", "items"]);
     reviewsMount.innerHTML = reviews.length
       ? reviews.map(r => `
           <div class="card" style="margin-bottom:0.85rem;">
             <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem;">
-              <strong>${STP.escapeHtml(r.user_name || r.full_name || "Traveler")}</strong>
+              <strong>${STP.escapeHtml(r.author_name || r.user_name || r.full_name || "Traveler")}</strong>
               <span class="badge badge-purple">★ ${r.rating}/5</span>
             </div>
             <p style="color:var(--text-secondary);font-size:0.92rem;">${STP.escapeHtml(r.comment || r.review_text || "")}</p>
@@ -949,7 +948,7 @@ async function initAdminPage() {
 
   document.getElementById("admin-process-queue-btn")?.addEventListener("click", async () => {
     try {
-      await STP.request("/api/bookings/process-next", { method: "POST" });
+      await STP.request("/api/admin/bookings/process-next", { method: "POST" });
       STP.toast("Processed next booking from FIFO Queue!", "success");
       refreshAdmin();
     } catch (err) {
