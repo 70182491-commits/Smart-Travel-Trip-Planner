@@ -862,38 +862,113 @@ async function initAdminPage() {
     return;
   }
 
+  let currentBookingFilter = "all";
+
   // Tab switching
   document.querySelectorAll("[data-admin-tab]").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-admin-tab]").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".admin-panel").forEach(p => p.style.display = "none");
       btn.classList.add("active");
-      document.getElementById(`panel-${btn.dataset.adminTab}`).style.display = "block";
+      document.getElementById(`panel-${btn.dataset.adminTab}`).style.display =
+        btn.dataset.adminTab === "destinations" || btn.dataset.adminTab === "reports" ? "grid" : "block";
     });
   });
 
+  // Booking status filter buttons
+  document.querySelectorAll(".adm-bk-filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".adm-bk-filter").forEach(b => b.classList.remove("active", "btn-primary"));
+      btn.classList.add("active", "btn-primary");
+      currentBookingFilter = btn.dataset.status || "all";
+      loadAdminBookings();
+    });
+  });
+
+  async function loadCategories() {
+    const sel = document.getElementById("ad-category");
+    if (!sel) return;
+    try {
+      const data = await STP.request("/api/categories");
+      const cats = STP.extractArray(data, ["categories", "items"]);
+      if (cats.length) {
+        sel.innerHTML = cats.map(c =>
+          `<option value="${c.category_id || c.id}">${STP.escapeHtml(c.category_name || c.name)}</option>`
+        ).join("");
+      }
+    } catch { /* ignore */ }
+  }
+
+  async function loadAdminBookings() {
+    const tbody = document.getElementById("adm-booking-rows");
+    if (!tbody) return;
+    try {
+      const data = await STP.request(`/api/admin/bookings?status=${encodeURIComponent(currentBookingFilter)}`);
+      const bookings = STP.extractArray(data, ["bookings"]);
+      tbody.innerHTML = bookings.length
+        ? bookings.map(b => {
+            const st = String(b.booking_status || "Pending");
+            const badgeClass = st === "Confirmed" ? "badge-success" : (st === "Cancelled" ? "badge-danger" : "badge-warning");
+            return `
+              <tr>
+                <td><strong>${STP.escapeHtml(b.booking_code)}</strong></td>
+                <td>${STP.escapeHtml(b.customer_name)}<br><small style="color:var(--muted);">${STP.escapeHtml(b.email)}</small></td>
+                <td>${STP.escapeHtml(b.destination_name)}<br><small style="color:var(--muted);">${STP.escapeHtml(b.trip_title)}</small></td>
+                <td>${STP.escapeHtml(b.departure_date)} → ${STP.escapeHtml(b.return_date)}</td>
+                <td>${STP.money(b.total_estimated_cost)}</td>
+                <td>${b.queue_position ? `#${b.queue_position}` : "-"}</td>
+                <td><span class="badge ${badgeClass}">${STP.escapeHtml(st)}</span></td>
+                <td style="white-space:nowrap;">
+                  ${st !== "Confirmed" ? `<button class="btn btn-primary btn-sm" onclick="setAdminBookingStatus(${b.booking_id}, 'Confirmed')">Confirm</button>` : ""}
+                  ${st !== "Cancelled" ? `<button class="btn btn-danger btn-sm" onclick="setAdminBookingStatus(${b.booking_id}, 'Cancelled')">Cancel</button>` : ""}
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No bookings found for this filter.</td></tr>`;
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--danger);">${STP.escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
   async function refreshAdmin() {
     try {
-      const [repRes, destRes, dsRes] = await Promise.allSettled([
+      const [repRes, destRes, dsRes, custRes] = await Promise.allSettled([
         STP.request("/api/admin/reports"),
         STP.request("/api/destinations"),
-        STP.request("/api/ds/inspect")
+        STP.request("/api/ds/inspect"),
+        STP.request("/api/admin/customers")
       ]);
 
-      if (repRes.status === "fulfilled") {
-        const r = repRes.value;
-        document.getElementById("adm-users").textContent = r.total_users ?? r.customers ?? "-";
-        document.getElementById("adm-dests").textContent = r.total_destinations ?? "-";
-        document.getElementById("adm-bookings").textContent = r.total_bookings ?? "-";
-        document.getElementById("adm-pending").textContent = r.pending_bookings ?? "-";
+      if (custRes.status === "fulfilled") {
+        const custs = STP.extractArray(custRes.value, ["customers"]);
+        document.getElementById("adm-users").textContent = custs.length;
+        const custBody = document.getElementById("adm-customer-rows");
+        if (custBody) {
+          custBody.innerHTML = custs.length
+            ? custs.map(u => `
+                <tr>
+                  <td>#${u.user_id}</td>
+                  <td><strong>${STP.escapeHtml(u.full_name)}</strong></td>
+                  <td>${STP.escapeHtml(u.email)}</td>
+                  <td>${STP.escapeHtml([u.city, u.country].filter(Boolean).join(", ") || "-")}</td>
+                  <td>${u.trip_count ?? 0}</td>
+                  <td>${u.booking_count ?? 0}</td>
+                  <td><span class="badge ${u.is_active ? "badge-success" : "badge-danger"}">${u.is_active ? "Active" : "Inactive"}</span></td>
+                </tr>
+              `).join("")
+            : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No customers found.</td></tr>`;
+        }
       }
 
       if (destRes.status === "fulfilled") {
         const dests = STP.extractArray(destRes.value, ["destinations", "items"]);
+        document.getElementById("adm-dests").textContent = dests.length;
         document.getElementById("adm-dest-rows").innerHTML = dests.map(d => `
           <tr>
             <td>#${d.id || d.destination_id}</td>
             <td><strong>${STP.escapeHtml(d.name)}</strong>, ${STP.escapeHtml(d.country)}</td>
+            <td><span class="badge badge-purple">${STP.escapeHtml(d.category_name || "Travel")}</span></td>
             <td>★ ${d.rating}</td>
             <td>${STP.money(d.estimated_budget)}</td>
             <td>
@@ -903,13 +978,69 @@ async function initAdminPage() {
         `).join("");
       }
 
-      if (dsRes.status === "fulfilled") {
-        document.getElementById("adm-ds-json").textContent = JSON.stringify(dsRes.value, null, 2);
+      if (repRes.status === "fulfilled") {
+        const summary = STP.extractArray(repRes.value, ["status_summary"]);
+        const topDests = STP.extractArray(repRes.value, ["top_destinations"]);
+        const totalB = summary.reduce((sum, s) => sum + Number(s.total_count || 0), 0);
+        const pendingRow = summary.find(s => String(s.booking_status).toLowerCase() === "pending");
+        document.getElementById("adm-bookings").textContent = totalB;
+        document.getElementById("adm-pending").textContent = pendingRow ? pendingRow.total_count : 0;
+
+        const statusBody = document.getElementById("adm-report-status");
+        if (statusBody) {
+          statusBody.innerHTML = summary.length
+            ? summary.map(s => `
+                <tr>
+                  <td><strong>${STP.escapeHtml(s.booking_status)}</strong></td>
+                  <td>${s.total_count}</td>
+                  <td>${STP.money(s.total_value)}</td>
+                </tr>
+              `).join("")
+            : `<tr><td colspan="3" style="color:var(--muted);">No booking data yet.</td></tr>`;
+        }
+
+        const topBody = document.getElementById("adm-report-top");
+        if (topBody) {
+          topBody.innerHTML = topDests.length
+            ? topDests.map(t => `
+                <tr>
+                  <td><strong>${STP.escapeHtml(t.name)}</strong>, ${STP.escapeHtml(t.country)}</td>
+                  <td>${t.bookings_count}</td>
+                  <td>${t.popularity}%</td>
+                  <td>${STP.money(t.projected_total)}</td>
+                </tr>
+              `).join("")
+            : `<tr><td colspan="4" style="color:var(--muted);">No destination bookings yet.</td></tr>`;
+        }
       }
+
+      if (dsRes.status === "fulfilled") {
+        const ds = dsRes.value;
+        document.getElementById("ds-graph").textContent = ds.graph || "No graph data.";
+        document.getElementById("ds-hash").textContent = ds.hash_table || "No hash table data.";
+        document.getElementById("ds-queue").textContent = ds.queue || "Queue is empty.";
+        document.getElementById("ds-stack").textContent = ds.stack || "Stack is empty.";
+        document.getElementById("ds-list").textContent = ds.linked_list || "Linked list is empty.";
+      }
+
+      await loadAdminBookings();
     } catch (err) {
       STP.toast(err.message, "error");
     }
   }
+
+  window.setAdminBookingStatus = async (bookingId, status) => {
+    try {
+      await STP.request(`/api/admin/bookings/${bookingId}/status`, {
+        method: "PUT",
+        body: JSON.stringify({ status })
+      });
+      STP.toast(`Booking marked as ${status}.`, "success");
+      refreshAdmin();
+    } catch (err) {
+      STP.toast(err.message, "error");
+    }
+  };
 
   window.deleteAdminDestination = async (id) => {
     if (!confirm(`Delete destination #${id} from MySQL?`)) return;
@@ -931,7 +1062,7 @@ async function initAdminPage() {
       rating: Number(document.getElementById("ad-rating").value || 4.6),
       estimated_budget: Number(document.getElementById("ad-budget").value || 1200),
       description: document.getElementById("ad-desc").value.trim(),
-      image_path: `/static/images/${document.getElementById("ad-name").value.trim().toLowerCase()}.svg`
+      image_path: "/static/images/paris.jpg"
     };
     try {
       await STP.request("/api/admin/destinations", {
@@ -948,13 +1079,15 @@ async function initAdminPage() {
 
   document.getElementById("admin-process-queue-btn")?.addEventListener("click", async () => {
     try {
-      await STP.request("/api/admin/bookings/process-next", { method: "POST" });
-      STP.toast("Processed next booking from FIFO Queue!", "success");
+      const res = await STP.request("/api/admin/bookings/process-next", { method: "POST" });
+      const code = res.processed_booking?.booking_code || "";
+      STP.toast(`Confirmed ${code || "next booking"} from FIFO Queue!`, "success");
       refreshAdmin();
     } catch (err) {
       STP.toast(err.message, "error");
     }
   });
 
+  loadCategories();
   refreshAdmin();
 }
