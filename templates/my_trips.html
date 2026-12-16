@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Trips — Smart Travel &amp; Trip Planner</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body data-page="my-trips">
+  <div id="navbar-mount"></div>
+
+  <main class="container">
+    <section class="page-hero">
+      <h1>My Trips</h1>
+      <p>Managed in memory via your custom C++ Singly Linked List and synchronized with MySQL 8.4.</p>
+      <div class="hero-actions">
+        <a href="/plan-trip" class="btn" style="background:#fff;color:var(--primary-dark);">+ Plan Another Trip</a>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-trip-filter="all">All Trips</button>
+      <button class="tab-btn" data-trip-filter="upcoming">Upcoming</button>
+      <button class="tab-btn" data-trip-filter="completed">Completed</button>
+      <button class="tab-btn" data-trip-filter="cancelled">Cancelled</button>
+    </div>
+
+    <div id="my-trips-list"></div>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/pages.js"></script>
+</body>
+</html>

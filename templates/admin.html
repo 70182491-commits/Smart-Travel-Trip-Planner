@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Smart Travel &amp; Trip Planner</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body data-page="admin">
+  <div id="navbar-mount"></div>
+
+  <main class="container" id="admin-root">
+    <section class="page-hero">
+      <h1>Admin Control Center</h1>
+      <p>Manage destinations in MySQL 8.4, process the FIFO Booking Queue, view reports, and inspect live C++ Data Structures.</p>
+    </section>
+
+    <section class="grid-4" style="margin-bottom:1.8rem;">
+      <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-value" id="adm-users">-</div><div class="stat-label">Registered Customers</div></div></div>
+      <div class="stat-card"><div class="stat-icon">🗺</div><div><div class="stat-value" id="adm-dests">-</div><div class="stat-label">Destinations</div></div></div>
+      <div class="stat-card"><div class="stat-icon">🎟</div><div><div class="stat-value" id="adm-bookings">-</div><div class="stat-label">Total Bookings</div></div></div>
+      <div class="stat-card"><div class="stat-icon">⏳</div><div><div class="stat-value" id="adm-pending">-</div><div class="stat-label">Pending in Queue</div></div></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-admin-tab="destinations">Destinations CRUD</button>
+      <button class="tab-btn" data-admin-tab="queue">FIFO Booking Queue</button>
+      <button class="tab-btn" data-admin-tab="ds">Live DS Inspector</button>
+    </div>
+
+    <div id="panel-destinations" class="admin-panel grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">Add New Destination</h3>
+        <form id="admin-add-dest-form">
+          <div class="form-row">
+            <div class="form-group"><label>Name</label><input id="ad-name" class="form-control" required /></div>
+            <div class="form-group"><label>Country</label><input id="ad-country" class="form-control" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Category ID</label><input id="ad-category" type="number" class="form-control" value="1" /></div>
+            <div class="form-group"><label>Rating</label><input id="ad-rating" type="number" step="0.1" max="5" class="form-control" value="4.7" /></div>
+          </div>
+          <div class="form-group"><label>Estimated Budget (USD)</label><input id="ad-budget" type="number" class="form-control" value="1400" /></div>
+          <div class="form-group"><label>Description</label><textarea id="ad-desc" class="form-control" rows="3" required></textarea></div>
+          <button type="submit" class="btn btn-primary">Save Destination to MySQL</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">Existing Destinations</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Destination</th><th>Rating</th><th>Budget</th><th>Action</th></tr></thead>
+            <tbody id="adm-dest-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-queue" class="admin-panel card" style="display:none;">
+      <div class="section-header">
+        <h2>Process FIFO Booking Queue</h2>
+        <button id="admin-process-queue-btn" class="btn btn-primary">Dequeue &amp; Confirm Next Booking</button>
+      </div>
+      <p style="color:var(--muted);">Clicking the button dequeues the oldest Pending request in strict FIFO order and updates MySQL.</p>
+    </div>
+
+    <div id="panel-ds" class="admin-panel card" style="display:none;">
+      <h2 style="margin-bottom:0.75rem;">Live C++ Data Structures Snapshot (/api/ds/inspect)</h2>
+      <pre id="adm-ds-json" class="code-box">Loading live snapshot...</pre>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/pages.js"></script>
+</body>
+</html>

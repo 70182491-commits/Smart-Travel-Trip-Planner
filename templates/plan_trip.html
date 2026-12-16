@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan Your Trip — Smart Travel &amp; Trip Planner</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body data-page="plan-trip">
+  <div id="navbar-mount"></div>
+
+  <main class="container">
+    <section class="page-hero">
+      <h1>Plan Your Trip</h1>
+      <p>Choose your destination, dates, travelers, and preferences. Your trip &amp; itinerary are saved in MySQL and loaded into your in-memory C++ Linked List.</p>
+    </section>
+
+    <div class="card card-elevated" style="max-width:780px;margin:0 auto;">
+      <form id="plan-trip-form">
+        <div class="form-group">
+          <label for="trip-title">Trip Title</label>
+          <input type="text" id="trip-title" class="form-control" placeholder="e.g., Summer Euro Getaway" required />
+        </div>
+        <div class="form-group">
+          <label for="trip-destination">Destination</label>
+          <select id="trip-destination" class="form-control" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="departure-date">Departure Date</label>
+            <input type="date" id="departure-date" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="return-date">Return Date</label>
+            <input type="date" id="return-date" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="travelers">Number of Travelers</label>
+            <input type="number" id="travelers" class="form-control" min="1" max="20" value="2" required />
+          </div>
+          <div class="form-group">
+            <label for="estimated-budget">Estimated Budget (USD)</label>
+            <input type="number" id="estimated-budget" class="form-control" min="100" value="2000" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="preferences">Trip Preferences</label>
+          <select id="preferences" class="form-control">
+            <option value="Balanced Sightseeing">Balanced Sightseeing</option>
+            <option value="Luxury & Relaxation">Luxury &amp; Relaxation</option>
+            <option value="Adventure & Nature">Adventure &amp; Nature</option>
+            <option value="Culture & History">Culture &amp; History</option>
+            <option value="Budget Backpacking">Budget Backpacking</option>
+          </select>
+        </div>
+        <p id="plan-error" class="form-error"></p>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          <button type="submit" class="btn btn-primary btn-lg">Generate Itinerary &amp; Save Trip</button>
+          <a href="/budget-calculator" class="btn btn-secondary btn-lg">Calculate Budget First</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/pages.js"></script>
+</body>
+</html>

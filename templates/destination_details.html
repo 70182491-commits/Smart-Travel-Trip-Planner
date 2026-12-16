@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destination Details — Smart Travel &amp; Trip Planner</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body data-page="destination">
+  <div id="navbar-mount"></div>
+
+  <main class="container">
+    <div style="margin-bottom:1rem;">
+      <a href="/explore" class="btn btn-ghost btn-sm">← Back to Explore</a>
+    </div>
+    <div id="destination-detail-mount"><div class="empty-state">Loading destination details...</div></div>
+
+    <section style="margin-top:2.2rem;" class="grid-2">
+      <div>
+        <h2 style="margin-bottom:1rem;">Traveler Reviews</h2>
+        <div id="reviews-list"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">Write a Review</h3>
+        <form id="review-form">
+          <div class="form-group">
+            <label for="review-rating">Rating</label>
+            <select id="review-rating" class="form-control">
+              <option value="5">★★★★★ (5 - Excellent)</option>
+              <option value="4">★★★★☆ (4 - Very Good)</option>
+              <option value="3">★★★☆☆ (3 - Good)</option>
+              <option value="2">★★☆☆☆ (2 - Fair)</option>
+              <option value="1">★☆☆☆☆ (1 - Poor)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="review-comment">Your Experience</label>
+            <textarea id="review-comment" class="form-control" rows="4" placeholder="Share tips about food, sights, or budget..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit Review</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/pages.js"></script>
+</body>
+</html>

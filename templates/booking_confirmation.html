@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Confirmation — Smart Travel &amp; Trip Planner</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body data-page="booking-confirmation">
+  <div id="navbar-mount"></div>
+
+  <main class="container">
+    <section class="page-hero">
+      <h1>Academic Booking Simulator</h1>
+      <p>Submit simulated booking requests into the C++ FIFO Booking Queue and receive a unique Booking ID.</p>
+    </section>
+
+    <div class="notice-banner">
+      <strong>Academic Simulation Notice:</strong> This module demonstrates a C++ FIFO Queue and database transactions. No real airline or hotel reservations are made, and no real payments are processed.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="margin-bottom:1rem;">Submit Booking Request</h2>
+        <form id="booking-submit-form">
+          <div class="form-group">
+            <label for="booking-trip-id">Trip ID</label>
+            <input type="number" id="booking-trip-id" class="form-control" min="1" placeholder="Enter your saved Trip ID" required />
+          </div>
+          <div class="form-group">
+            <label for="booking-notes">Special Requests (optional)</label>
+            <textarea id="booking-notes" class="form-control" rows="3" placeholder="Window seat preference, airport pickup note..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Enqueue Booking Request</button>
+        </form>
+        <div id="booking-ticket-result"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom:1rem;">Live FIFO Booking Queue</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Pos</th><th>Booking ID</th><th>Trip</th><th>Status</th></tr>
+            </thead>
+            <tbody id="booking-queue-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/pages.js"></script>
+</body>
+</html>

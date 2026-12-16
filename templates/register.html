@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Smart Travel &amp; Trip Planner</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body data-page="register">
+  <div id="navbar-mount"></div>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div style="text-align:center;margin-bottom:1.5rem;">
+        <div class="brand-icon" style="margin:0 auto 0.85rem;width:48px;height:48px;font-size:1.3rem;">✈</div>
+        <h1 style="font-size:1.6rem;font-weight:800;">Create Your Account</h1>
+        <p style="color:var(--muted);font-size:0.9rem;">Start planning trips with salted SHA-256 protected accounts</p>
+      </div>
+
+      <form id="register-form" novalidate>
+        <div class="form-group">
+          <label for="full_name">Full Name</label>
+          <input type="text" id="full_name" class="form-control" placeholder="Ayesha Khan" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" class="form-control" placeholder="ayesha@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number (optional)</label>
+          <input type="tel" id="phone" class="form-control" placeholder="+92 300 1234567" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" class="form-control" placeholder="Min 6 chars" required />
+          </div>
+          <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" class="form-control" placeholder="Repeat password" required />
+          </div>
+        </div>
+        <p id="register-error" class="form-error"></p>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem;">Create Account</button>
+      </form>
+
+      <p style="text-align:center;margin-top:1.25rem;font-size:0.88rem;color:var(--muted);">
+        Already have an account? <a href="/login" style="color:var(--primary);font-weight:700;">Sign in</a>
+      </p>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/pages.js"></script>
+</body>
+</html>

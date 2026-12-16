@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Dashboard — Smart Travel &amp; Trip Planner</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body data-page="dashboard">
+  <div id="navbar-mount"></div>
+
+  <main class="container">
+    <section class="page-hero">
+      <h1 id="dash-greeting">Welcome to Smart Travel Dashboard</h1>
+      <p>Track your trips, jump into shortest-path route discovery, calculate travel budgets, and inspect live C++ Data Structures.</p>
+      <div class="hero-actions">
+        <a href="/plan-trip" class="btn" style="background:#fff;color:var(--primary-dark);">+ Plan New Trip</a>
+        <a href="/explore" class="btn" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.35);">Explore &amp; Route Finder</a>
+        <a href="/budget-calculator" class="btn" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.35);">Budget Calculator</a>
+      </div>
+    </section>
+
+    <section class="grid-4" style="margin-bottom:2rem;">
+      <div class="stat-card"><div class="stat-icon">🌍</div><div><div class="stat-value" id="stat-destinations">-</div><div class="stat-label">Active Destinations</div></div></div>
+      <div class="stat-card"><div class="stat-icon">🧳</div><div><div class="stat-value" id="stat-trips">0</div><div class="stat-label">My Planned Trips</div></div></div>
+      <div class="stat-card"><div class="stat-icon">♥</div><div><div class="stat-value" id="stat-favorites">0</div><div class="stat-label">Saved Favorites</div></div></div>
+      <div class="stat-card"><div class="stat-icon">📚</div><div><div class="stat-value" id="stat-actions">0</div><div class="stat-label">Stack Actions Logged</div></div></div>
+    </section>
+
+    <div class="section-header">
+      <h2>Recommended Destinations</h2>
+      <a href="/explore" class="btn btn-secondary btn-sm">Explore All →</a>
+    </div>
+    <div id="dash-top-destinations" class="grid-3" style="margin-bottom:2.2rem;"></div>
+
+    <section class="card">
+      <div class="section-header" style="margin-bottom:0.5rem;">
+        <h2>Recent User Actions (LIFO Stack)</h2>
+        <a href="/trip-history" class="btn btn-ghost btn-sm">View Full History →</a>
+      </div>
+      <div id="dash-recent-actions"><p class="empty-state">Sign in to view your recent action stack.</p></div>
+    </section>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/pages.js"></script>
+</body>
+</html>

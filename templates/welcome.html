@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome — Smart Travel &amp; Trip Planner</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body data-page="splash">
+  <div id="navbar-mount"></div>
+
+  <section class="splash-hero">
+    <div class="splash-grid">
+      <div>
+        <span class="badge" style="background:rgba(255,255,255,0.18);color:#fff;">C++17 Crow &middot; MySQL 8.4 &middot; Data Structures</span>
+        <h1>Plan Smarter Trips with Graph Routes &amp; Real-Time Data</h1>
+        <p style="color:rgba(255,255,255,0.88);font-size:1.05rem;max-width:560px;">
+          Discover world-class destinations, compute shortest travel routes with Dijkstra's algorithm, estimate budgets, and simulate bookings — powered by a custom C++ Data Structures engine.
+        </p>
+        <div class="hero-actions">
+          <a href="/explore" class="btn btn-lg" style="background:#fff;color:var(--primary-dark);">Explore Destinations →</a>
+          <a href="/register" class="btn btn-lg" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.35);">Create Free Account</a>
+        </div>
+      </div>
+
+      <div class="splash-glass">
+        <h3 style="font-size:1.15rem;margin-bottom:0.35rem;">Live C++ Data Structures Engine</h3>
+        <p style="font-size:0.86rem;color:rgba(255,255,255,0.82);">Every feature maps directly to a custom C++ implementation:</p>
+        <div class="ds-pill-grid">
+          <div class="ds-pill"><strong>Weighted Graph</strong><span>BFS, DFS &amp; Dijkstra routes</span></div>
+          <div class="ds-pill"><strong>Hash Table</strong><span>O(1) destination lookup</span></div>
+          <div class="ds-pill"><strong>Linked List</strong><span>In-memory user trips</span></div>
+          <div class="ds-pill"><strong>FIFO Queue</strong><span>Booking request simulator</span></div>
+          <div class="ds-pill"><strong>LIFO Stack</strong><span>Recent action history</span></div>
+          <div class="ds-pill"><strong>Search &amp; Sort</strong><span>Bubble, Merge &amp; Binary</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="section-header">
+      <h2>Top-Rated Destinations</h2>
+      <a href="/explore" class="btn btn-secondary btn-sm">View All 8 Destinations →</a>
+    </div>
+    <div id="splash-destinations" class="grid-4">
+      <div class="empty-state">Loading destinations from MySQL...</div>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/pages.js"></script>
+</body>
+</html>

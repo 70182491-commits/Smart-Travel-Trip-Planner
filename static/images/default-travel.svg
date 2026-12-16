@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg-default-travel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="55%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="glow-default-travel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.28)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg-default-travel)"/>
+  <circle cx="660" cy="110" r="85" fill="url(#glow-default-travel)"/>
+  <path d="M0 370 Q200 280 410 355 T800 320 L800 500 L0 500 Z" fill="rgba(15,23,42,0.28)"/>
+  <path d="M0 415 Q260 355 520 405 T800 390 L800 500 L0 500 Z" fill="rgba(15,23,42,0.45)"/>
+  <text x="48" y="395" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="56" font-weight="800" fill="#ffffff">Smart Travel</text>
+  <text x="50" y="438" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="600" fill="rgba(255,255,255,0.88)">Worldwide  ·  Curated Destination</text>
+</svg>

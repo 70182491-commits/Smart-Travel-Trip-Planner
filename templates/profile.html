@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Profile — Smart Travel &amp; Trip Planner</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body data-page="profile">
+  <div id="navbar-mount"></div>
+
+  <main class="container">
+    <section class="page-hero">
+      <h1>User Profile</h1>
+      <p>View and update your personal details. Role: <span id="prof-role" class="badge" style="background:#fff;color:var(--primary-dark);">CUSTOMER</span></p>
+    </section>
+
+    <div class="card card-elevated" style="max-width:620px;margin:0 auto;">
+      <form id="profile-form">
+        <div class="form-group">
+          <label for="prof-name">Full Name</label>
+          <input type="text" id="prof-name" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="prof-email">Email Address (read-only)</label>
+          <input type="email" id="prof-email" class="form-control" disabled />
+        </div>
+        <div class="form-group">
+          <label for="prof-phone">Phone Number</label>
+          <input type="tel" id="prof-phone" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/pages.js"></script>
+</body>
+</html>

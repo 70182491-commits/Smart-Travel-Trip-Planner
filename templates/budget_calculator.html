@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budget Calculator — Smart Travel &amp; Trip Planner</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body data-page="budget">
+  <div id="navbar-mount"></div>
+
+  <main class="container">
+    <section class="page-hero">
+      <h1>Smart Budget Calculator</h1>
+      <p>Estimate transportation, accommodation, food, activities, and other costs with an instant visual breakdown.</p>
+    </section>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="margin-bottom:1rem;">Trip Cost Inputs (USD)</h2>
+        <form id="budget-form">
+          <div class="form-row">
+            <div class="form-group"><label for="b-travelers">Travelers</label><input type="number" id="b-travelers" class="form-control" value="2" min="1" /></div>
+            <div class="form-group"><label for="b-days">Trip Days</label><input type="number" id="b-days" class="form-control" value="5" min="1" /></div>
+          </div>
+          <div class="form-group"><label for="b-transport">Transportation (Flights / Trains)</label><input type="number" id="b-transport" class="form-control" value="1100" min="0" /></div>
+          <div class="form-group"><label for="b-accommodation">Accommodation (Hotels / Stays)</label><input type="number" id="b-accommodation" class="form-control" value="950" min="0" /></div>
+          <div class="form-group"><label for="b-food">Food &amp; Dining</label><input type="number" id="b-food" class="form-control" value="450" min="0" /></div>
+          <div class="form-group"><label for="b-activities">Activities &amp; Sightseeing</label><input type="number" id="b-activities" class="form-control" value="350" min="0" /></div>
+          <div class="form-group"><label for="b-other">Other Expenses (Insurance, SIM, Shopping)</label><input type="number" id="b-other" class="form-control" value="150" min="0" /></div>
+          <button type="submit" class="btn btn-primary">Verify with Backend</button>
+        </form>
+      </div>
+
+      <div class="card card-elevated">
+        <span class="badge badge-purple">Cost Breakdown</span>
+        <div style="margin:1rem 0 1.5rem;padding:1.25rem;border-radius:14px;background:var(--gradient-soft);">
+          <div style="font-size:0.85rem;color:var(--muted);">Total Estimated Cost</div>
+          <div id="budget-total" style="font-size:2.3rem;font-weight:800;color:var(--primary);">$3,000</div>
+          <div id="budget-per-person" style="font-size:0.9rem;font-weight:600;color:var(--text-secondary);">$1,500 / traveler</div>
+        </div>
+        <div id="budget-breakdown"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/pages.js"></script>
+</body>
+</html>
