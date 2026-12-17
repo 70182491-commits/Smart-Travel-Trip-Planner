@@ -150,6 +150,13 @@ function initLoginPage() {
       return;
     }
 
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const origLabel = submitBtn ? submitBtn.textContent : "Sign In";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in...";
+    }
+
     try {
       const res = await STP.request("/api/auth/login", {
         method: "POST",
@@ -158,9 +165,17 @@ function initLoginPage() {
       const token = res.token || res.session_token || "";
       const user = res.user || { email, role: res.role || "customer", full_name: res.full_name || email };
       STP.setSession(token, user);
-      STP.toast("Welcome back!", "success");
-      window.location.href = String(user.role).toLowerCase() === "admin" ? "/admin" : "/dashboard";
+      const isAdm = String(user.role).toLowerCase() === "admin";
+      if (submitBtn) submitBtn.textContent = isAdm ? "✓ Opening Admin..." : "✓ Opening Dashboard...";
+      STP.toast(`Signed in as ${user.full_name || email}!`, "success");
+      setTimeout(() => {
+        window.location.href = isAdm ? "/admin" : "/dashboard";
+      }, 350);
     } catch (err) {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
+      }
       errBox.textContent = err.message;
     }
   });
@@ -579,26 +594,48 @@ async function initBookingConfirmationPage() {
     if (!STP.getUser()) { window.location.href = "/login"; return; }
     const trip_id = Number(tripIdInput.value);
     const notes = document.getElementById("booking-notes").value.trim();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const resultEl = document.getElementById("booking-ticket-result");
+    const origLabel = submitBtn ? submitBtn.textContent : "Enqueue Booking Request";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting to Queue...";
+    }
     try {
       const res = await STP.request("/api/bookings", {
         method: "POST",
         body: JSON.stringify({ trip_id, notes })
       });
       const b = res.booking || res;
-      document.getElementById("booking-ticket-result").innerHTML = `
-        <div class="card card-elevated" style="border-left:5px solid var(--primary);margin-top:1.25rem;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3>Simulated Booking Submitted</h3>
+      const code = b.booking_code || b.booking_id || b.id;
+      const posText = b.queue_position ? `Position #${b.queue_position} in queue` : "Added to FIFO queue";
+      resultEl.innerHTML = `
+        <div class="card card-elevated" style="border-left:5px solid #16a34a;background:#f0fdf4;margin-top:1.25rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+            <h3 style="color:#166534;">✓ Booking Submitted Successfully!</h3>
             ${STP.statusBadge(b.status || "Pending")}
           </div>
-          <p style="margin-top:0.5rem;"><strong>Booking ID:</strong> <code>${STP.escapeHtml(b.booking_code || b.booking_id || b.id)}</code></p>
-          <p style="font-size:0.88rem;color:var(--muted);">Enqueued in C++ FIFO BookingQueue for academic processing.</p>
+          <p style="margin-top:0.6rem;"><strong>Booking ID:</strong> <code>${STP.escapeHtml(code)}</code> &middot; <strong>Queue:</strong> ${STP.escapeHtml(posText)}</p>
+          <p style="font-size:0.9rem;color:#166534;margin-top:0.35rem;"><strong>What happens next:</strong> Your request is waiting in the C++ FIFO BookingQueue. An Admin can confirm it from the Admin Control Center.</p>
         </div>
       `;
-      STP.toast("Booking request enqueued!", "success");
+      resultEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      STP.toast(`Booking ${code} added to queue!`, "success");
       loadQueue();
     } catch (err) {
+      resultEl.innerHTML = `
+        <div class="card" style="border-left:5px solid #dc2626;background:#fef2f2;margin-top:1.25rem;">
+          <h3 style="color:#991b1b;">Could Not Submit Booking</h3>
+          <p style="margin-top:0.4rem;color:#991b1b;font-size:0.92rem;">${STP.escapeHtml(err.message)}</p>
+        </div>
+      `;
+      resultEl.scrollIntoView({ behavior: "smooth", block: "center" });
       STP.toast(err.message, "error");
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
+      }
     }
   });
 
@@ -616,6 +653,7 @@ async function initMyTripsPage() {
   }
 
   let allTrips = [];
+  let bookingByTrip = new Map();
   let activeFilter = "all";
 
   function render() {
@@ -624,24 +662,35 @@ async function initMyTripsPage() {
       : allTrips.filter(t => String(t.status || "Upcoming").toLowerCase() === activeFilter);
 
     listEl.innerHTML = filtered.length
-      ? filtered.map(t => `
-          <div class="card" style="margin-bottom:1rem;">
-            <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:0.75rem;">
-              <div>
-                <h3 style="font-size:1.15rem;">${STP.escapeHtml(t.trip_title || t.destination_name || `Trip #${t.id}`)}</h3>
-                <p style="color:var(--muted);font-size:0.88rem;">
-                  📅 ${STP.escapeHtml(t.departure_date || "")} → ${STP.escapeHtml(t.return_date || "")}
-                  &middot; 👥 ${t.travelers || 1} travelers
-                  &middot; 💰 ${STP.money(t.estimated_budget)}
-                </p>
-              </div>
-              <div style="display:flex;gap:0.5rem;align-items:center;">
-                ${STP.statusBadge(t.status || "Upcoming")}
-                <a href="/booking-confirmation?trip_id=${t.id || t.trip_id}" class="btn btn-primary btn-sm">Simulate Booking</a>
+      ? filtered.map(t => {
+          const tid = Number(t.id || t.trip_id);
+          const bk = bookingByTrip.get(tid);
+          const bkStatus = bk ? String(bk.booking_status || "Pending") : "";
+          const bkBadge = bk
+            ? `<span class="badge ${bkStatus === "Confirmed" ? "badge-success" : "badge-warning"}">${bkStatus === "Confirmed" ? "✓ Confirmed" : "⏳ Pending"} · ${STP.escapeHtml(bk.booking_code)}</span>`
+            : "";
+          const actionBtn = bk
+            ? `<a href="/booking-confirmation?trip_id=${tid}" class="btn btn-secondary btn-sm">View Queue</a>`
+            : `<a href="/booking-confirmation?trip_id=${tid}" class="btn btn-primary btn-sm">Book Trip</a>`;
+          return `
+            <div class="card" style="margin-bottom:1rem;">
+              <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:0.75rem;">
+                <div>
+                  <h3 style="font-size:1.15rem;">${STP.escapeHtml(t.trip_title || t.destination_name || `Trip #${tid}`)}</h3>
+                  <p style="color:var(--muted);font-size:0.88rem;">
+                    📅 ${STP.escapeHtml(t.departure_date || "")} → ${STP.escapeHtml(t.return_date || "")}
+                    &middot; 👥 ${t.travelers || 1} travelers
+                    &middot; 💰 ${STP.money(t.estimated_budget)}
+                  </p>
+                </div>
+                <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                  ${bkBadge || STP.statusBadge(t.status || "Upcoming")}
+                  ${actionBtn}
+                </div>
               </div>
             </div>
-          </div>
-        `).join("")
+          `;
+        }).join("")
       : `<div class="empty-state">No trips found in this category. <a href="/plan-trip" class="btn btn-primary btn-sm" style="margin-left:0.5rem;">Plan a Trip</a></div>`;
   }
 
@@ -655,9 +704,24 @@ async function initMyTripsPage() {
   });
 
   try {
-    const res = await STP.request("/api/trips");
-    allTrips = STP.extractArray(res, ["trips", "items"]);
-    render();
+    const [tripsRes, bkRes] = await Promise.allSettled([
+      STP.request("/api/trips"),
+      STP.request("/api/bookings")
+    ]);
+    if (bkRes.status === "fulfilled") {
+      const bookings = STP.extractArray(bkRes.value, ["bookings"]);
+      bookings.forEach(b => {
+        if (String(b.booking_status).toLowerCase() !== "cancelled") {
+          bookingByTrip.set(Number(b.trip_id), b);
+        }
+      });
+    }
+    if (tripsRes.status === "fulfilled") {
+      allTrips = STP.extractArray(tripsRes.value, ["trips", "items"]);
+      render();
+    } else {
+      throw tripsRes.reason;
+    }
   } catch (err) {
     listEl.innerHTML = `<div class="empty-state">${STP.escapeHtml(err.message)}</div>`;
   }
